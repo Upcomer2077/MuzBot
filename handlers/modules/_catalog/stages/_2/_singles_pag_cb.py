@@ -14,7 +14,6 @@ from handlers.modules._catalog.callbacks import (
 )
 from helpers.get_page_content import get_page_content
 from helpers.get_ytm_links import get_browse_link
-from infra.dungeon.models import Singles
 from interfaces.ilimiter import IActionLimiter
 from localization import L10N
 from schemas.states import TypedState
@@ -41,9 +40,7 @@ async def process_pagination(
         )
     S: Final = TypedState(state)
     data = await S.get_data()
-    artists: list[Singles] | None = data.get("singles_pack", {"entities": []}).get(
-        "entities", None
-    )
+    artists = data.get("singles_pack", {"entities": []}).get("entities", None)
 
     if not artists or not len(artists):
         return await callback.answer(
@@ -60,12 +57,12 @@ async def process_pagination(
 
     text = i18n.get(L10N["catalog"].cat_releases_title_pag, num=target_page + 1) + "\n"
     for idx, album in enumerate(content, start=start_idx + 1):
-        title = album.playlist.title
-        text += f'#{idx}. <a href="{get_browse_link(album.browse_id)}">{title}</a>\n'
+        title = album["title"]
+        text += f'#{idx}. <a href="{get_browse_link(album["browse_id"])}">{title}</a>\n'
         builder.button(
             text=f"🎶{idx}",
             callback_data=ShowSinglePlaylistContentCallback(
-                playlist_id=album.playlist.playlist_id
+                playlist_id=album["playlist_id"]
             ),
         )
 

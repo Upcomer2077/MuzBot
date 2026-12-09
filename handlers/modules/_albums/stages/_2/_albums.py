@@ -16,6 +16,7 @@ from handlers.modules._albums.callbacks import (
 )
 from helpers.get_page_content import get_page_content
 from helpers.get_ytm_links import get_browse_link
+from infra.dungeon.models import Albums
 from interfaces.idatabase import IDataBase
 from interfaces.ilimiter import IActionLimiter
 from interfaces.ilogger import ILogger
@@ -81,7 +82,7 @@ async def get_albums_list(
             logger.error(f"Cannot set performer {AUTHOR_ID} releases on albums/stage/2")
             return await ANSWER.edit_text(i18n.get(L10N["albums"].alb_error_failed))
 
-    albums = releases
+    albums: list[Albums] = releases
 
     if not albums:
         return await ANSWER.edit_text(i18n.get(L10N["albums"].alb_no_albums))
@@ -105,7 +106,20 @@ async def get_albums_list(
 
     if len(albums) > PAGINATION_ITEMS_PER_PAGE:
         builder.attach(_nav_markup)
-        await S.update_data({"albums_pack": {"entities": albums}})
+        await S.update_data(
+            {
+                "albums_pack": {
+                    "entities": [
+                        {
+                            "playlist_id": d.playlist.playlist_id,
+                            "title": d.playlist.title,
+                            "browse_id": album.browse_id,
+                        }
+                        for d in albums
+                    ]
+                }
+            }
+        )
 
     builder.attach(_drop_builder).adjust(3, repeat=True)
 

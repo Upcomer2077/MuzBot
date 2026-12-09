@@ -28,7 +28,7 @@ async def process_pagination(
 ):
     S: Final = TypedState(state)
     data = await S.get_data()
-    subs = data.get("subs_artists", [])
+    subs = data.get("usubs_artists", [])
 
     if not subs or not len(subs):
         return await callback.answer(
@@ -46,10 +46,12 @@ async def process_pagination(
     text = f"{i18n.get(L10N['subs'].sub_results_title_pag, num=target_page + 1)}\n\n"
     for idx, artist in enumerate(content, start=start_idx + 1):
         title = artist["name"]
-        text += f'#{idx}. <a href="{get_browse_link(artist["id"])}">{title}</a>\n'
+        text += (
+            f'#{idx}. <a href="{get_browse_link(artist["browse_id"])}">{title}</a>\n'
+        )
         builder.button(
             text=f"🔔{idx}",
-            callback_data=UnSubCallback(author_id=artist["id"]),
+            callback_data=UnSubCallback(author_id=artist["browse_id"]),
         )
 
     builder.attach(_nav_markup).attach(_drop_builder).adjust(3, repeat=True)

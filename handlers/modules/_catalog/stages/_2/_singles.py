@@ -107,7 +107,20 @@ async def get_singles_list(
 
     if len(singles) > PAGINATION_ITEMS_PER_PAGE:
         builder.attach(_nav_markup)
-        await S.update_data({"singles_pack": {"entities": singles}})
+        await S.update_data(
+            {
+                "singles_pack": {
+                    "entities": [
+                        {
+                            "browse_id": d.browse_id,
+                            "playlist_id": d.playlist.playlist_id,
+                            "title": d.playlist.title,
+                        }
+                        for d in singles
+                    ]
+                }
+            }
+        )
 
     builder.attach(_drop_builder).adjust(3, repeat=True)
 

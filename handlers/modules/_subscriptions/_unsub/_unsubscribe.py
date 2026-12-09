@@ -98,7 +98,9 @@ async def _handler(
 
     if len(subs) > PAGINATION_ITEMS_PER_PAGE:
         builder.attach(_nav_markup)
-        await S.update_data({"usubs_artists": subs})
+        await S.update_data(
+            {"usubs_artists": [{"browse_id": d.id, "name": d.name} for d in subs]}
+        )
 
     builder.attach(_drop_builder).adjust(3, repeat=True)
 

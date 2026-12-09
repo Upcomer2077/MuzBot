@@ -3,7 +3,6 @@ from typing import TypedDict, cast
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.storage.base import StateType
 
-from infra.dungeon.models import Albums, Singles, YTPerformers
 from infra.dungeon.types.subs import GetUserSubsResult
 from infra.tools.types import ArtistsShortInfoDict, SearchResultDict
 
@@ -13,9 +12,26 @@ class StateData(TypedDict, total=False):
     search_result: list[SearchResultDict]
     rec_result: list[SearchResultDict]
     subs_artists: list[ArtistsShortInfoDict]
-    usubs_artists: list[YTPerformers]
-    singles_pack: _PlaylistPack[Singles]
-    albums_pack: _PlaylistPack[Albums]
+    usubs_artists: list[_Subs]
+    singles_pack: _PlaylistPack[_Singles]
+    albums_pack: _PlaylistPack[_Albums]
+
+
+class _Albums(TypedDict):
+    title: str
+    browse_id: str
+    playlist_id: str
+
+
+class _Singles(TypedDict):
+    title: str
+    browse_id: str
+    playlist_id: str
+
+
+class _Subs(TypedDict):
+    name: str
+    browse_id: str
 
 
 class TypedState:
